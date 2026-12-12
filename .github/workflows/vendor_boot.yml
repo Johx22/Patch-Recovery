@@ -8,13 +8,16 @@ on:
         required: true
         default: 'https://files.catbox.moe/(RECOMMENDED)'
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
     - name: Check Out
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
 
     - name: Prepare the environment
       run: |
@@ -43,7 +46,7 @@ jobs:
         mv fastbootd-vendor_boot.tar fastbootd-vendor_boot.tar.md5
 
     - name: Upload to Release
-      uses: softprops/action-gh-release@v2
+      uses: softprops/action-gh-release@v3
       with:
         files: output/*.md5
         name: Patched-Vendor_Boot
