@@ -19,7 +19,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.FileOpen
+import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -27,6 +29,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -45,6 +48,8 @@ import com.patchrecovery.app.domain.ImageType
 @Composable
 fun HomeScreen(
     uiState: PatchUiState,
+    isDarkMode: Boolean,
+    onToggleDarkMode: () -> Unit,
     onFileSelected: (Uri?, String?) -> Unit,
     onImageTypeSelected: (ImageType) -> Unit,
     onStartPatching: () -> Unit,
@@ -63,7 +68,16 @@ fun HomeScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Samsung Fastbootd Patcher") }
+                modifier = Modifier.padding(top = 12.dp),
+                title = { Text("Samsung Fastbootd Patcher") },
+                actions = {
+                    IconButton(onClick = onToggleDarkMode) {
+                        Icon(
+                            imageVector = if (isDarkMode) Icons.Default.LightMode else Icons.Default.DarkMode,
+                            contentDescription = if (isDarkMode) "Switch to light mode" else "Switch to dark mode"
+                        )
+                    }
+                }
             )
         }
     ) { innerPadding ->
