@@ -1,0 +1,47 @@
+name: ANDROID_APP_BUILD
+
+on:
+  push:
+    branches: [ master, main ]
+    paths:
+      - 'android/**'
+      - '.github/workflows/android_build.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Fetch arm64-v8a libmagiskboot.so from Magisk release
+        run: |
+          mkdir -p android/app/src/main/jniLibs/arm64-v8a
+          MAGISK_URL=$(curl -s https://api.github.com/repos/topjohnwu/Magisk/releases/latest \
+            | python3 -c "import sys, json; assets=json.load(sys.stdin)['assets']; print(next(a['browser_download_url'] for a in assets if a['name'].endswith('.apk')))")
+          wget -q "$MAGISK_URL" -O magisk.apk
+          unzip -j magisk.apk "lib/arm64-v8a/libmagiskboot.so" -d android/app/src/main/jniLibs/arm64-v8a/
+          rm -f magisk.apk
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Run Unit Tests & Build Debug APK
+        working-directory: android
+        run: gradle testDebugUnitTest assembleDebug
+
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PatchRecovery-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
