@@ -21,9 +21,9 @@ Based on [Phhusson's script](https://github.com/phhusson/samsung-galaxy-a51-gsi-
 
 ## Screenshots
 
-| Home & File Picker (Light) | Patching & Dark Mode | Result & Odin Guide |
-| :---: | :---: | :---: |
-| *Screenshot coming soon* | *Screenshot coming soon* | *Screenshot coming soon* |
+| Light Mode | Dark Mode |
+| :---: | :---: |
+| <img src="docs/screenshots/light_mode.jpg" alt="Light Mode" width="280" /> | <img src="docs/screenshots/dark_mode.jpg" alt="Dark Mode" width="280" /> |
 
 ---
 
