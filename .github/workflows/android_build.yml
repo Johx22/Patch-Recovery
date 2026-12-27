@@ -26,10 +26,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          mkdir -p android/app/src/main/jniLibs/arm64-v8a
-          gh release download --repo topjohnwu/Magisk --pattern "*.apk" --output magisk.apk
-          unzip -j magisk.apk "lib/arm64-v8a/libmagiskboot.so" -d android/app/src/main/jniLibs/arm64-v8a/
-          rm -f magisk.apk
+          mkdir -p android/app/src/main/jniLibs/arm64-v8a /tmp/magisk
+          gh release download --repo topjohnwu/Magisk --pattern "Magisk-*.apk" --dir /tmp/magisk
+          APK_PATH=$(ls /tmp/magisk/Magisk-*.apk | head -n 1)
+          unzip -j "$APK_PATH" "lib/arm64-v8a/libmagiskboot.so" -d android/app/src/main/jniLibs/arm64-v8a/
+          rm -rf /tmp/magisk
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
