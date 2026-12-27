@@ -1,27 +1,54 @@
-# Similar script
-You can also refer this [script](https://github.com/engineer4t/fastboot-patcher)
+<p align="center">
+  <img src="docs/app_icon.jpg" alt="Patch Recovery Icon" width="120" />
+</p>
 
+# Patch-Recovery (Revived!)
 
-# Patch-Recovery
-This CI service patches recovery images of Samsung to enable Fastbootd. Based on Phh's [script](https://github.com/phhusson/samsung-galaxy-a51-gsi-boot)
+**We're back!** After a long hiatus, this project has been revived with a brand-new, **100% offline Android app** that patches Samsung `recovery` and `vendor_boot` images directly on your phone to enable the hidden `fastbootd` mode—no GitHub Actions, no third-party file hosting, and no PC required for patching.
 
-# How to use:
-- Fork this repo.
-- Extract your recovery.img.lz4 and upload recovery.img or *img.lz4 to nextcloud or any other file hosting sites. Once uploaded right click on the Download button and copy the URL.
-- Head over to Actions tab. Click on RECOVERY -> Run workflow. Insert the copied URL in the RECOVERY URL field and Start the workflow
-- The Patching process will start
-- A Patched-Recovery.zip will be uploaded at the end of the process. Download it and extract your patched recovery image. The Image will already also be repacked to .tar for flashing directly through Odin
-![](https://s3.bmp.ovh/imgs/2022/04/19/91ef3a3ee9255e9c.png)
-- Flash vbmeta_disabled_r if needed
+> [!NOTE]
+> **Initial Release & Feedback Welcome**  
+> This Android app is our initial attempt at bringing the entire patching pipeline on-device. Since Samsung firmware varies across devices and Android versions, please [open an issue](../../issues) if you run into any bugs, crashes, or unsupported recovery binaries!
 
-```
-ODIN AP Slot: Recovery.tar.md5
-ODIN User Slot: vbmeta_disabled_r.tar
-```
+---
 
-# Important note
-- Make sure that the uploaded file can downloaded with wget command and will download a correct file. Nextcloud with public link works fine if you open the link on web and copy the url from the download button.
+## Why Use This?
+Many newer Samsung devices ship with `fastbootd` disabled in stock recovery, making it difficult to flash **GSIs (Generic System Images)** or custom system partitions when a custom recovery (like TWRP) isn't available yet. **Patch-Recovery** patches out Samsung's engineering-mode check inside `system/bin/recovery`, re-signs `recovery.img` with AVB v2 (`SHA256_RSA4096`), and packages an Odin-ready `.tar.md5`.
 
-# Credits
-- [Phhusson](https://github.com/phhusson) Without his script nothing would be possible at the first place
-- [James Nguyen](https://github.com/thongass000) Helping me in simplifying the scripts and tweaking it
+Based on [Phhusson's script](https://github.com/phhusson/samsung-galaxy-a51-gsi-boot) (you can also check out [engineer4t/fastboot-patcher](https://github.com/engineer4t/fastboot-patcher)).
+
+---
+
+## Screenshots
+
+| Home & File Picker (Light) | Patching & Dark Mode | Result & Odin Guide |
+| :---: | :---: | :---: |
+| *Screenshot coming soon* | *Screenshot coming soon* | *Screenshot coming soon* |
+
+---
+
+## How to Use (Android App)
+1. Download the latest APK from the [**Releases**](../../releases) section and install it on your Android device (`arm64-v8a`, Android 8.0+).
+2. Extract `recovery.img`, `recovery.img.lz4`, `vendor_boot.img`, or `vendor_boot.img.lz4` from your Samsung stock firmware.
+3. Open **Patch Recovery**, tap **Choose .img or .img.lz4 file**, and tap **Patch Image**.
+4. Once complete, your patched `.img` and Odin-ready `.tar.md5` are saved to `Downloads/PatchRecovery/`. (You can also tap **Save vbmeta_disabled** if your device requires a disabled `vbmeta`.)
+5. Flash via Odin on your PC:
+   ```text
+   ODIN AP Slot:       fastbootd-recovery.tar.md5 (or fastbootd-vendor_boot.tar.md5)
+   ODIN USERDATA Slot: vbmeta_disabled_R.tar (if needed)
+   ```
+6. Reboot to Recovery → **Enter Fastboot** to access `fastbootd`!
+
+---
+
+## Legacy GitHub Actions CI Method
+The original GitHub Actions workflows ([recovery.yml](.github/workflows/recovery.yml) and [vendor_boot.yml](.github/workflows/vendor_boot.yml)) are still in the repository:
+1. Fork this repo and upload your `recovery.img` / `recovery.img.lz4` to a direct-download host (compatible with `wget`).
+2. Go to **Actions** → **RECOVERY** (or **VENDOR_BOOT**) → **Run workflow**, paste the URL, and download the generated `.tar.md5` from **Releases**.
+
+---
+
+## Credits
+- [Phhusson](https://github.com/phhusson) — Without his original script, this wouldn't have been possible.
+- [James Nguyen](https://github.com/thongass000) — For helping simplify and tweak the original scripts.
+- [topjohnwu](https://github.com/topjohnwu/Magisk) — For `magiskboot`, which powers boot/recovery unpacking and repacking.
